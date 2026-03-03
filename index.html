@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🎬 ویدیوی محافظت شده</title>
+    <style>
+        /* فونت فارسی */
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            font-size: 16px;
+        }
+        
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* پس‌زمینه متحرک - بهینه شده برای موبایل */
+        .bg-decoration {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .bg-decoration span {
+            position: absolute;
+            display: block;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s linear infinite;
+        }
+        
+        /* کاهش تعداد المان‌های متحرک در موبایل */
+        @media (max-width: 768px) {
+            .bg-decoration span {
+                animation: float 8s linear infinite;
+                opacity: 0.3;
+            }
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        /* کارت اصلی - کاملاً رسپانسیو */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: clamp(20px, 5vw, 30px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: min(600px, 95%);
+            padding: clamp(20px, 5vw, 40px);
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(0);
+            animation: cardAppear 0.8s ease-out;
+            margin: 10px;
+        }
+        
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* بخش ورود رمز */
+        .password-section {
+            text-align: center;
+            transition: all 0.5s ease;
+            width: 100%;
+        }
+        
+        .password-section.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+            position: absolute;
+            width: calc(100% - 40px);
+        }
+        
+        /* آیکون قفل - اندازه‌اش برای موبایل تنظیم شده */
+        .lock-icon {
+            width: clamp(70px, 20vw, 100px);
+            height: clamp(70px, 20vw, 100px);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto clamp(15px, 4vw, 30px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            animation: pulse 2s infinite;
+        }
+        
+        .lock-icon svg {
+            width: clamp(30px, 8vw, 50px);
+            height: clamp(30px, 8vw, 50px);
+            fill: white;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            }
+            50% {
+                box-shadow: 0 20px 50px rgba(102, 126, 234, 0.6);
+                transform: scale(1.05);
+            }
+            100% {
+                box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            }
+        }
+        
+        /* عنوان - سایز فونت رسپانسیو */
+        h1 {
+            font-size: clamp(22px, 6vw, 28px);
+            font-weight: 700;
+            color: #333;
+            margin-bottom: clamp(10px, 3vw, 15px);
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        
+        /* توضیحات */
+        .description {
+            color: #666;
+            margin-bottom: clamp(20px, 5vw, 30px);
+            font-size: clamp(14px, 4vw, 16px);
+            line-height: 1.8;
+            padding: 0 clamp(10px, 3vw, 20px);
+            position: relative;
+            word-wrap: break-word;
+        }
+        
+        .description::before,
+        .description::after {
+            content: '"';
+            font-size: clamp(30px, 8vw, 40px);
+            color: #667eea;
+            opacity: 0.3;
+            position: absolute;
+        }
+        
+        .description::before {
+            top: -10px;
+            right: 0;
+        }
+        
+        .description::after {
+            bottom: -30px;
+            left: 0;
+            transform: rotate(180deg);
+        }
+        
+        /* دکمه - کاملاً رسپانسیو */
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: clamp(12px, 4vw, 16px) clamp(30px, 8vw, 50px);
+            border-radius: 50px;
+            font-size: clamp(16px, 4.5vw, 18px);
+            font-weight: 600;
+            font-family: 'Vazirmatn', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            margin-top: clamp(10px, 3vw, 20px);
+            width: fit-content;
+            min-width: 200px;
+            max-width: 100%;
+            white-space: nowrap;
+        }
+        
+        /* برای موبایل - دکمه تمام عرض */
+        @media (max-width: 480px) {
+            .btn {
+                width: 100%;
+                white-space: normal;
+                padding: 15px 20px;
+            }
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* پیام موفقیت */
+        .success-message {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: clamp(15px, 4vw, 20px);
+            border-radius: 15px;
+            margin: clamp(20px, 5vw, 30px) 0 clamp(15px, 4vw, 20px);
+            font-size: clamp(16px, 4.5vw, 20px);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(10px, 3vw, 15px);
+            animation: slideInDown 0.5s ease, fadeOut 0.5s ease 2s forwards;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+            flex-wrap: wrap;
+            word-break: break-word;
+        }
+        
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+                visibility: hidden;
+            }
+        }
+        
+        .success-message svg {
+            width: clamp(25px, 6vw, 30px);
+            height: clamp(25px, 6vw, 30px);
+            fill: white;
+            animation: checkmark 0.5s ease 0.2s both;
+            flex-shrink: 0;
+        }
+        
+        @keyframes checkmark {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+        
+        /* بخش ویدیو */
+        .video-section {
+            animation: fadeIn 0.8s ease;
+            width: 100%;
+        }
+        
+        .video-section.hidden {
+            display: none;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .video-wrapper {
+            position: relative;
+            border-radius: clamp(15px, 4vw, 20px);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #000;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+        }
+        
+        /* برای موبایل در حالت افقی */
+        @media (orientation: landscape) and (max-height: 600px) {
+            video {
+                max-height: 50vh;
+            }
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            pointer-events: none;
+        }
+        
+        .video-title {
+            text-align: center;
+            color: #333;
+            font-size: clamp(14px, 4vw, 18px);
+            font-weight: 600;
+            margin: clamp(10px, 3vw, 15px) 0;
+            padding: clamp(8px, 2vw, 10px);
+            background: #f8f9fa;
+            border-radius: 10px;
+            word-break: break-word;
+        }
+        
+        /* دکمه بازگشت */
+        .back-btn {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            margin-top: 10px;
+            width: fit-content;
+            min-width: 150px;
+        }
+        
+        @media (max-width: 480px) {
+            .back-btn {
+                width: 100%;
+            }
+        }
+        
+        .back-btn:hover {
+            background: linear-gradient(135deg, #5a6268, #343a40);
+        }
+        
+        /* نوار پیشرفت */
+        .progress-bar {
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 20px #28a745;
+        }
+        
+        /* اعلان toast - بهینه برای موبایل */
+        .toast {
+            position: fixed;
+            bottom: clamp(15px, 5vh, 30px);
+            right: clamp(10px, 3vw, 30px);
+            left: clamp(10px, 3vw, 30px);
+            background: white;
+            border-radius: 50px;
+            padding: clamp(12px, 4vw, 15px) clamp(20px, 5vw, 30px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: clamp(14px, 4vw, 16px);
+            font-weight: 500;
+            z-index: 1000;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            border-right: 5px solid;
+            max-width: 90%;
+            margin: 0 auto;
+            text-align: center;
+            word-break: break-word;
+        }
+        
+        @media (min-width: 768px) {
+            .toast {
+                left: auto;
+                min-width: 300px;
+                max-width: 400px;
+            }
+        }
+        
+        .toast.success {
+            border-right-color: #28a745;
+        }
+        
+        .toast.error {
+            border-right-color: #dc3545;
+        }
+        
+        .toast.info {
+            border-right-color: #17a2b8;
+        }
+        
+        @keyframes toastIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes toastOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+        
+        /* فوتر */
+        .footer {
+            margin-top: clamp(20px, 5vw, 30px);
+            color: #999;
+            font-size: clamp(12px, 3.5vw, 14px);
+            text-align: center;
+            word-break: break-word;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* بهینه‌سازی برای صفحه‌های بسیار کوچک */
+        @media (max-width: 360px) {
+            .card {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .description {
+                font-size: 13px;
+            }
+            
+            .btn {
+                font-size: 14px;
+                padding: 12px 20px;
+            }
+        }
+        
+        /* بهینه‌سازی برای صفحه‌های بسیار بزرگ */
+        @media (min-width: 1200px) {
+            .card {
+                max-width: 700px;
+                padding: 50px;
+            }
+            
+            h1 {
+                font-size: 32px;
+            }
+            
+            .description {
+                font-size: 18px;
+            }
+        }
+        
+        /* حالت افقی در موبایل */
+        @media (orientation: landscape) and (max-height: 500px) {
+            body {
+                padding: 5px;
+            }
+            
+            .card {
+                max-height: 95vh;
+                overflow-y: auto;
+                padding: 15px;
+            }
+            
+            .lock-icon {
+                width: 50px;
+                height: 50px;
+                margin-bottom: 10px;
+            }
+            
+            .lock-icon svg {
+                width: 25px;
+                height: 25px;
+            }
+            
+            .description {
+                margin-bottom: 15px;
+            }
+        }
+        
+        /* رفع مشکل overflow در موبایل */
+        .container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* بهینه‌سازی لمس در موبایل */
+        button {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        /* بهبود اسکرول در موبایل */
+        * {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+<body>
+    <!-- المان‌های تزئینی پس‌زمینه -->
+    <div class="bg-decoration" id="bgDecoration"></div>
+    
+    <!-- نوار پیشرفت -->
+    <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+    
+    <div class="container">
+        <!-- کارت اصلی -->
+        <div class="card">
+            <!-- بخش ورود رمز -->
+            <div id="passwordSection" class="password-section">
+                <div class="lock-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                    </svg>
+                </div>
+                <h1>🔐 محتوای محافظت شده</h1>
+                <p class="description">
+                    این ویدیوی اختصاصی فقط برای جناب منصوری قابل مشاهده است اگر رمز عبور صحیح را داشته باشد. لطفاً برای دسترسی، رمز عبور را در یک کلمه وارد کن!.
+                </p>
+                
+                <!-- دکمه ورود رمز -->
+                <button class="btn" id="accessBtn" onclick="checkPassword(event)">
+                    <span>🔑 وارد کردن رمز عبور</span>
+                </button>
+                
+                <!-- محل نمایش پیام موفقیت -->
+                <div id="messageContainer"></div>
+            </div>
+            
+            <!-- بخش ویدیو (ابتدا مخفی) -->
+            <div id="videoSection" class="video-section hidden">
+                <div class="video-wrapper">
+                    <video id="vid_sam" controls playsinline webkit-playsinline>
+                        <source src="./compressed_1.mkv" type="video/mp4">
+                        مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                    </video>
+                    <div class="video-overlay"></div>
+                </div>
+                
+                <div class="video-title">
+                    🎬 ویدیوی اختصاصی - با موفقیت بارگذاری شد
+                </div>
+                
+                <button class="btn back-btn" onclick="resetToLogin()">
+                    <span>🔄 بازگشت به صفحه ورود</span>
+                </button>
+            </div>
+            
+            <!-- فوتر -->
+            <div class="footer">
+                <p>معمولاً تو ره به کدام صفت صدا میزنم؟🤔</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- محل نمایش Toast notifications -->
+    <div id="toastContainer"></div>
+
+    <script>
+        // ایجاد المان‌های تزئینی پس‌زمینه - تعداد کمتر برای موبایل
+        function createBackgroundElements() {
+            const bg = document.getElementById('bgDecoration');
+            const isMobile = window.innerWidth <= 768;
+            const count = isMobile ? 10 : 20; // تعداد کمتر در موبایل
+            
+            for (let i = 0; i < count; i++) {
+                const span = document.createElement('span');
+                const size = Math.random() * 30 + 10;
+                span.style.width = size + 'px';
+                span.style.height = size + 'px';
+                span.style.left = Math.random() * 100 + '%';
+                span.style.animationDelay = Math.random() * 5 + 's';
+                span.style.animationDuration = Math.random() * 5 + 5 + 's';
+                bg.appendChild(span);
+            }
+        }
+        
+        // رمز عبور صحیح
+        const correctPassword = "شیشک";
+        
+        // تابع بررسی رمز
+        function checkPassword(event) {
+            // گرفتن رمز از کاربر
+            const userPassword = prompt("🔐 لطفاً رمز عبور را وارد کنید:");
+            
+            if (userPassword === correctPassword) {
+                // نمایش نوار پیشرفت
+                showProgressBar();
+                
+                // نمایش پیام موفقیت در صفحه
+                showSuccessMessage("آفرین! شیشک😂🤣");
+                
+                // نمایش Toast موفقیت
+                showToast("🎉 رمز عبور صحیح است", "success");
+                
+                // غیرفعال کردن دکمه
+                if (event && event.target) {
+                    event.target.disabled = true;
+                    event.target.style.opacity = '0.7';
+                }
+                
+                // بعد از 2 ثانیه، نمایش ویدیو
+                setTimeout(() => {
+                    // مخفی کردن بخش رمز
+                    document.getElementById('passwordSection').classList.add('hidden');
+                    
+                    // پاک کردن پیام موفقیت
+                    document.getElementById('messageContainer').innerHTML = '';
+                    
+                    // نمایش بخش ویدیو
+                    const videoSection = document.getElementById('videoSection');
+                    videoSection.classList.remove('hidden');
+                    
+                    // پخش ویدیو
+                    const video = document.getElementById('vid_sam');
+                    video.play().catch(e => {
+                        console.log("پخش خودکار ممکن نیست:", e);
+                        showToast("برای پخش ویدیو کلیک کنید", "info");
+                    });
+                    
+                    // پنهان کردن نوار پیشرفت
+                    hideProgressBar();
+                    
+                    // نمایش Toast خوشامدگویی
+                    showToast("🎬 به ویدیوی اختصاصی خوش آمدید", "success");
+                    
+                }, 2000);
+                
+            } else if (userPassword !== null) {
+                // رمز اشتباه
+                showToast("❌ رمز عبور اشتباه است!", "error");
+                
+                // لرزش دکمه برای نمایش خطا
+                const btn = document.querySelector('.btn');
+                btn.style.animation = 'shake 0.5s ease';
+                setTimeout(() => {
+                    btn.style.animation = '';
+                }, 500);
+            }
+        }
+        
+        // نمایش پیام موفقیت
+        function showSuccessMessage(text) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = '';
+            
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.innerHTML = `
+                <svg viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                </svg>
+                <span>${text}</span>
+            `;
+            
+            container.appendChild(successDiv);
+            
+            // حذف خودکار بعد از 2.5 ثانیه
+            setTimeout(() => {
+                if (successDiv.parentNode) {
+                    successDiv.remove();
+                }
+            }, 2500);
+        }
+        
+        // نمایش Toast
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = '';
+            if (type === 'success') icon = '✅';
+            else if (type === 'error') icon = '❌';
+            else if (type === 'info') icon = 'ℹ️';
+            
+            toast.innerHTML = `${icon} ${message}`;
+            container.appendChild(toast);
+            
+            // حذف خودکار بعد از 3 ثانیه
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // نمایش نوار پیشرفت
+        function showProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = '0%';
+            
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                } else {
+                    width += 2;
+                    progressBar.style.width = width + '%';
+                }
+            }, 40);
+            
+            // ذخیره interval برای پاک کردن
+            window.progressInterval = interval;
+        }
+        
+        // پنهان کردن نوار پیشرفت
+        function hideProgressBar() {
+            if (window.progressInterval) {
+                clearInterval(window.progressInterval);
+            }
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = '0%';
+        }
+        
+        // بازگشت به صفحه ورود
+        function resetToLogin() {
+            // توقف ویدیو
+            const video = document.getElementById('vid_sam');
+            video.pause();
+            video.currentTime = 0;
+            
+            // مخفی کردن بخش ویدیو
+            document.getElementById('videoSection').classList.add('hidden');
+            
+            // نمایش بخش رمز
+            const passwordSection = document.getElementById('passwordSection');
+            passwordSection.classList.remove('hidden');
+            
+            // فعال کردن دکمه
+            const btn = document.getElementById('accessBtn');
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            
+            // نمایش Toast
+            showToast("🔐 صفحه ورود دوباره باز شد", "info");
+        }
+        
+        // انیمیشن لرزش برای خطا
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // اجرا پس از بارگذاری صفحه
+        window.onload = function() {
+            createBackgroundElements();
+            
+            // تنظیم مجدد اندازه‌ها هنگام تغییر سایز صفحه
+            window.addEventListener('resize', function() {
+                // در صورت نیاز می‌توانید عملیات اضافه انجام دهید
+            });
+        };
+        
+        // بهینه‌سازی برای کیبورد موبایل
+        if ('visualViewport' in window) {
+            window.visualViewport.addEventListener('resize', function() {
+                // وقتی کیبورد باز می‌شود
+                if (window.visualViewport.height < window.innerHeight) {
+                    document.body.style.paddingBottom = '100px';
+                } else {
+                    document.body.style.paddingBottom = '12px';
+                }
+            });
+        }
+        
+        // جلوگیری از زوم ناخواسته در موبایل
+        document.addEventListener('touchmove', function(event) {
+            if (event.scale !== 1) {
+                event.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
